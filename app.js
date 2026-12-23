@@ -89,6 +89,9 @@ function home() {
     <div class="topics ${state.view}">${topics.map(t=>`
       <a href="#${t.id}" class="card">${topicMark(t)}<div><strong>${t.title}</strong><small>${t.summary}</small></div>${icon('right',16)}</a>`).join('')}</div>`;
 }
+function chapterRows(items) {
+  return items.map((c,i)=>c.local?displayRows([c]):`<a class="row" href="${url(c)}"><em>${String(i+1).padStart(2,'0')}</em><span>${esc(c.title)}</span><small>${state.done.includes(c.id)?'已学习':sections(c).length+' 节'}</small>${icon('right',15)}</a>`).join('');
+}
 function collection() {
   const items = topic ? all().filter(c=>c.topic===topic.id) :
     page==='notes'?state.notes:state[page].map(byId).filter(Boolean);
@@ -97,21 +100,32 @@ function collection() {
     <h1>${topic?topic.title:pages[page][1]}</h1><p>${topic?topic.summary:'记录仅保存在当前浏览器中。'}</p></section>
     <div class="heading"><h2>${topic?'章节目录':'笔记与章节'}</h2><span class="count">${items.length}</span>
     ${items.length?`<small>已学习 ${items.filter(c=>state.done.includes(c.id)).length} / ${items.length}</small>`:''}</div>
-    ${items.length?displayRows(items):`<div class="empty">${icon('book',35)}<p>${topic?'这里还没有章节，先记下第一篇笔记吧。':empty[page]}</p>
+    ${items.length?(topic?chapterRows(items):displayRows(items)):`<div class="empty">${icon('book',35)}<p>${topic?'这里还没有章节，先记下第一篇笔记吧。':empty[page]}</p>
     ${topic||page==='notes'?'<button class="primary" data-action="new">新建笔记</button>':'<a href="#home">浏览全部专题 →</a>'}</div>`}`;
 }
 
 // Keep note contents as plain text except for this small Markdown subset.
-const inline = text => esc(text).replace(/`([^`]+)`|\*\*(.+?)\*\*/g, (_,code,bold)=>code?`<code>${code}</code>`:`<b>${bold}</b>`);
-function markdown(text, headings=[]) {
+const inline = text => esc(text).replace(/`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,
+  (_,code,bold,label,href) => {
+    if(code) return `<code>${code}</code>`;
+    if(bold) return `<b>${bold}</b>`;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+  });
+function markdown(text, headings=[], chapter=null) {
   let html='', list=false, code=false, quiz=false;
   for(const line of text.split(/\r?\n/)) {
+    const image=chapter?.images && line.match(/^!\[([^\]]+)\]\((images\/[\w-]+\.png)\)$/);
     if(list && !line.startsWith('- ')) { html+='</ul>'; list=false; }
     if(line.startsWith('```')) {
       html+=code?'</code></pre>':'<pre><code>';
       code=!code;
     } else if(code) html+=esc(line)+'\n';
-    else if(line.startsWith('## ')) {
+    else if(image) {
+      const [,alt,path]=image;
+      const src='learn-'+encodeURIComponent(chapter.topic)+'/'+path;
+      const [width,height]=chapter.images[path];
+      html+=`<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" width="${width}" height="${height}" alt="${esc(alt)}"></a><figcaption>${esc(alt)} · 点击查看原图</figcaption></figure>`;
+    } else if(line.startsWith('## ')) {
       if(quiz) { html+='</details>'; quiz=false; }
       const n=headings.push(line.slice(3));
       html+=`<h2 id="part-${n-1}"><em>${n}.</em> ${inline(line.slice(3))}</h2>`;
@@ -142,7 +156,7 @@ function reader(c) {
     ${linkButton('saved',saved?'取消收藏':'收藏','bookmark',saved)}
     ${c.local?'<button data-action="edit">编辑</button>':''}
     <button data-action="export">导出 Markdown</button></div>
-    <article><h1>${esc(c.title)}</h1>${markdown(c.body)}</article>
+    <article><h1>${esc(c.title)}</h1>${markdown(c.body,[],c)}</article>
     <div class="actions"><button data-action="done" class="primary">${icon('check')}${done?'已学习 · 撤销':'标记为已学习'}</button>
     ${index>0?`<a href="${url(siblings[index-1])}">上一章</a>`:''}
     ${index+1<siblings.length?`<a href="${url(siblings[index+1])}">下一章 →</a>`:`<a href="#${topic.id}">返回目录</a>`}</div>`;
@@ -160,6 +174,18 @@ function render(reset=true) {
   navigation();
   $('nav').scrollTop=navScroll;
   main.innerHTML=current?reader(current):page==='home'?home():collection();
+  if(current) {
+    for(const title of main.querySelectorAll('article h2')) {
+      if(!title.nextElementSibling || title.nextElementSibling.matches('h2')) {
+        title.insertAdjacentHTML('beforeend','<small class="pending">待补充</small>');
+      }
+    }
+    const selected=document.querySelectorAll('.sub a.section')[Number(section)] || $('.sub .chosen');
+    if(selected) {
+      selected.setAttribute('aria-current','location');
+      if(reset) selected.scrollIntoView({block:'center'});
+    }
+  }
   if(reset) {
     window.scrollTo(0,0);
     document.getElementById('part-'+section)?.scrollIntoView();
@@ -175,10 +201,17 @@ function search() {
   popup('搜索',`<input type="search" autofocus placeholder="搜索专题、标题和正文…" aria-label="搜索关键词"><div id="results"></div>`);
   const input=$('dialog input');
   input.oninput=()=>{
-    const has=text=>text.toLowerCase().includes(input.value.trim().toLowerCase());
+    const normalize=text=>text.toLowerCase().replace(/\s/g,'');
+    const term=normalize(input.value);
+    const has=text=>normalize(text).includes(term);
     const matches=topics.filter(t=>has(t.title+' '+t.summary));
     $('#results').innerHTML=matches.map(t=>`<a class="row" href="#${t.id}">${icon(t.icon)}${t.title}<small>专题</small></a>`).join('')+
-      displayRows(all().filter(c=>has(c.title+' '+c.body)))||'<p>没有找到匹配的内容。</p>';
+      all().map(c=>{
+        if(!term) return displayRows([c]);
+        if(!has(c.body)) return has(c.title)?displayRows([c]):'';
+        const matches=sections(c).map((title,i)=>has(title)?`<a class="row" href="${url(c)}/${i}">${icon('book')}<span>${esc(title)}<small>${esc(c.title)}</small></span></a>`:'').join('');
+        return matches || displayRows([c]);
+      }).join('')||'<p>没有找到匹配的内容。</p>';
   };
   input.onkeydown=e=>{if(e.key==='Enter') $('#results a')?.click();};
   input.oninput();

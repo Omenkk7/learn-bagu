@@ -160,3 +160,25 @@ form .actions {margin:0}
 }
 header {position:sticky;top:0;z-index:2;background:var(--paper)}
 article h2 {scroll-margin-top:88px}
+
+/* Chapter navigation and reading */
+.row em {font-size:19px;min-width:24px}
+.row span small {display:block;font-size:12px}
+.sub a[aria-current],article a {color:var(--accent)}
+.sub a[aria-current] {background:var(--tint)}
+article h2 {line-height:1.55}
+article h2 em {margin-right:.3em}
+.pending {display:inline-block;font-size:12px;font-weight:400;background:var(--side);border:1px solid var(--border);border-radius:5px;padding:1px 7px;vertical-align:middle;margin-left:10px}
+article figure {margin:26px 0;text-align:center}
+article figure img {display:block;margin:auto;max-width:100%;height:auto;border-radius:8px;cursor:zoom-in}
+article figcaption {font-size:13px;color:var(--muted);margin-top:6px}
+article pre {line-height:1.65}
+article pre code {padding:0}
+article li+li {margin-top:6px}
+@media(max-width:560px){
+  article {font-size:16px}
+  article h2,article h2 em {font-size:20px}
+  article h2 {margin:32px 0 14px}
+  article ul {padding-left:22px}
+  .row em {font-size:16px}
+}

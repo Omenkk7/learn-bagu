@@ -2,7 +2,19 @@
 
 [在线阅读](https://omenkk7.github.io/learn-bagu/) · [MySQL 目录](https://omenkk7.github.io/learn-bagu/#MySQL)
 
-纯静态 HTML 手册。直接打开 `index.html` 即可使用，无需安装依赖。初始版本只有专题框架，不含章节正文。
+纯静态 HTML 手册。直接打开 `index.html` 即可使用，无需安装依赖。MySQL 专题已整理为 9 章，未回答的问题保留标题，页面自动标出「待补充」。
+
+## MySQL 章节
+
+1. [InnoDB 与 Buffer Pool](learn-MySQL/01-innodb.md)
+2. [索引基础与 B+ 树](learn-MySQL/02-index.md)
+3. [联合索引与索引设计](learn-MySQL/03-index-design.md)
+4. [事务与隔离级别](learn-MySQL/04-transactions.md)
+5. [MVCC 与 Read View](learn-MySQL/05-mvcc.md)
+6. [锁机制](learn-MySQL/06-locks.md)
+7. [日志与两阶段提交](learn-MySQL/07-logs.md)
+8. [SQL 执行与优化](learn-MySQL/08-sql.md)
+9. [面试场景题](learn-MySQL/09-cases.md)
 
 ## 私人笔记
 
