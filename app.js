@@ -62,7 +62,7 @@ function navigation() {
   const dark = state.theme==='dark';
   document.documentElement.dataset.theme = state.theme;
   $('#sidebar').innerHTML=`
-    <a class="brand" href="#home"><img src="assets/sun.svg" width="31" alt="">learn-bagu</a>
+    <a class="brand" href="#home">learn-bagu</a>
     <button class="search" data-action="search">${icon('search',17)}搜索笔记<kbd>⌘ K</kbd></button>
     <nav>${Object.entries(pages).map(([id,[symbol,label]])=>`<a href="#${id}" class="${page===id?'selected':''}">${icon(symbol)}${label}</a>`).join('')}
     <h3>专题目录</h3>

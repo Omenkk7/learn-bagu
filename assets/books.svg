@@ -37,7 +37,6 @@
   <path d="M242 100q2 39 21 45l13 2q-21-11-21-45" fill="url(#h)" stroke="none"/>
   <ellipse cx="272" cy="95" rx="32" ry="9" fill="#fff5e1"/>
   <path d="M245 98q19-12 54 0-25 10-54 0Z" fill="#604432"/>
-  <path d="M280 111l1 19m-10-9 19-2m-16-6 13 13m-13 1 12-15" stroke="#c7633d" stroke-width="2.6"/>
   <path d="M266 78c-15-19 21-20 2-43m10 43c-9-13 14-15 5-29" stroke-width="1.6" stroke="#916a53"/>
   <!-- pencil -->
   <path d="m188 181 14-8 82-13q9 2 2 9l-83 11Z" fill="#e79a5f"/>
